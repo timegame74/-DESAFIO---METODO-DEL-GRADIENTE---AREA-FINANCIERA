@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador Presupuestario GCP</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><strong>Simulador Presupuestario GCP</strong><span>UMSA · Informática · Métodos Numéricos</span></div>
+  <div class="scen" id="scenBar" role="group" aria-label="Escenario activo"></div>
+  <div id="status" class="status" aria-live="polite"></div>
+</header>
+<nav id="nav" aria-label="Módulos"></nav>
+<div id="alert" class="alert" role="alert" hidden></div>
+<main>
+
+<section id="m1">
+  <p class="kicker">Desafío académico de Métodos Numéricos</p>
+  <h1>Ajuste presupuestario por Gradientes Conjugados Precondicionado</h1>
+  <p class="lead">Simulador que distribuye el presupuesto anual de seis categorías de una empresa resolviendo un sistema lineal simétrico y definido positivo <b>Ax = b</b> en tres escenarios: ideal, bajo estrés financiero y mal condicionado.</p>
+  <div id="student" class="cards"></div>
+  <h2>Síntesis de resultados</h2>
+  <div id="summary" class="cards"></div>
+</section>
+
+<section id="m2">
+  <h2>2. Caso de estudio</h2>
+  <h3>Contexto financiero</h3>
+  <p>Una empresa de servicios con sede en La Paz (caso hipotético) debe fijar el presupuesto anual de seis categorías. Cada área solicita un monto <i>mᵢ</i>, pero varias comparten fondos con un monto objetivo conjunto <i>Tᵢⱼ</i>, menor que la suma de sus solicitudes. La dirección financiera busca la asignación <b>x</b> que penalice lo menos posible ambas desviaciones.</p>
+  <h3>Justificación del modelo</h3>
+  <div class="formula">min J(x) = ½ Σᵢ dᵢ (xᵢ − mᵢ)² + ½ Σ<sub>(i,j)</sub> cᵢⱼ (xᵢ + xⱼ − Tᵢⱼ)²</div>
+  <ul>
+    <li><b>dᵢ &gt; 0</b>: rigidez de la categoría (costo de apartarse de lo solicitado: contratos, obligaciones, urgencia).</li>
+    <li><b>cᵢⱼ ≥ 0</b>: importancia de respetar el objetivo del fondo compartido entre las categorías i y j.</li>
+    <li><b>mᵢ, Tᵢⱼ</b>: monto solicitado y objetivo conjunto, en miles de bolivianos (miles Bs).</li>
+  </ul>
+  <p>El mínimo cumple ∇J(x) = 0, es decir <b>Ax = b</b>. Como J es una función cuadrática estrictamente convexa, la solución es única.</p>
+  <h3>Procedencia de los datos</h3>
+  <p class="note">Los datos son <b>sintéticos y de elaboración propia</b>, construidos con fines académicos. No corresponden a ninguna empresa real. Las magnitudes se eligieron para representar las situaciones descritas en cada escenario.</p>
+  <div id="params"></div>
+</section>
+
+<section id="m3">
+  <h2>3. Formulación del sistema</h2>
+  <h3>Variables (n = 6)</h3>
+  <div id="vars"></div>
+  <h3>Interpretación de los coeficientes</h3>
+  <ul>
+    <li><b>aᵢᵢ = dᵢ + Σⱼ cᵢⱼ</b>: resistencia total a modificar la categoría i.</li>
+    <li><b>aᵢⱼ = cᵢⱼ</b> (i ≠ j): presión sobre i cuando j aumenta en una unidad, por usar el mismo fondo. Es 0 si no comparten fondo.</li>
+    <li><b>bᵢ = dᵢmᵢ + Σⱼ cᵢⱼTᵢⱼ</b>: demanda ponderada de la categoría i.</li>
+  </ul>
+  <h3>Demostración de que A es simétrica y definida positiva</h3>
+  <div class="note">
+    <p><b>Simetría.</b> Cada fondo (i, j) suma el mismo cᵢⱼ en aᵢⱼ y en aⱼᵢ, por tanto A = Aᵀ.</p>
+    <p><b>Definida positiva.</b> A = diag(d) + Σ cᵢⱼ (eᵢ + eⱼ)(eᵢ + eⱼ)ᵀ. Para todo x ≠ 0:</p>
+    <div class="formula">xᵀAx = Σᵢ dᵢ xᵢ² + Σ<sub>(i,j)</sub> cᵢⱼ (xᵢ + xⱼ)² ≥ Σᵢ dᵢ xᵢ² &gt; 0 &nbsp; porque dᵢ &gt; 0. ∎</div>
+    <p>Se verifica además numéricamente con el criterio de Sylvester y con los autovalores:</p>
+  </div>
+  <div id="spdAll"></div>
+  <h3>Sistema activo</h3>
+  <div id="equations"></div>
+</section>
+
+<section id="m4">
+  <h2>4. Entrada de datos</h2>
+  <p>Todo cambio recalcula al instante la referencia, el GC, el GCP, los errores y los gráficos. Se acepta punto o coma decimal.</p>
+  <div class="panel">
+    <h3>Simulador de ajustes presupuestarios</h3>
+    <p class="muted">Genera A y b a partir del escenario base seleccionado arriba.</p>
+    <div id="sim" class="sliders"></div>
+  </div>
+  <div class="panel">
+    <h3>Matriz A, vector b y vector inicial x₀</h3>
+    <div class="controls">
+      <label class="check"><input type="checkbox" id="mirror" checked> Mantener simetría (copiar aᵢⱼ en aⱼᵢ)</label>
+      <button id="addVar">+ Variable</button><button id="delVar">− Variable</button><button id="reset">Restablecer escenario</button>
+    </div>
+    <div id="editor" class="scroll"></div>
+  </div>
+  <div class="panel">
+    <h3>Parámetros de ejecución</h3>
+    <div class="controls">
+      <label>Tolerancia <input id="tol" inputmode="decimal"></label>
+      <label>Nmáx <input id="maxIter" inputmode="numeric"></label>
+      <label>Precondicionador
+        <select id="precond"><option value="jacobi">Jacobi</option><option value="ssor">SSOR</option><option value="ic0">Cholesky incompleto IC(0)</option><option value="none">Ninguno</option></select></label>
+      <label>ω (SSOR) <input id="omega" inputmode="decimal"></label>
+      <button id="run" class="primary">Ejecutar</button>
+    </div>
+  </div>
+  <h3>Resultado inmediato</h3>
+  <div id="live"></div>
+</section>
+
+<section id="m5">
+  <h2>5. Tres escenarios obligatorios</h2>
+  <div id="scenCards" class="cards"></div>
+  <h3>Tabla comparativa</h3>
+  <p class="muted">Calculada en vivo con los datos oficiales de cada escenario (x₀ = 0, tol = 1e-6, Jacobi).</p>
+  <div id="comparison"></div>
+  <h3>Impacto del estrés: ¿cambia el condicionamiento o solo el equilibrio?</h3>
+  <div id="stress"></div>
+</section>
+
+<section id="m6">
+  <h2>6. Solución numérica de referencia</h2>
+  <p>Método principal: factorización de Cholesky A = LLᵀ, luego Ly = b y Lᵀx = y. Verificación independiente: eliminación de Gauss con pivoteo parcial. Se muestra el sistema activo.</p>
+  <div id="reference"></div>
+</section>
+
+<section id="m7">
+  <h2>7. GCP frente a GC</h2>
+  <details open><summary>Algoritmo implementado (Gradientes Conjugados Precondicionado)</summary>
+<pre>r₀ = b − A x₀ ;  resolver M z₀ = r₀ ;  p₀ = z₀
+para k = 0, 1, …, Nmáx − 1:
+    αₖ   = (rₖᵀ zₖ) / (pₖᵀ A pₖ)
+    xₖ₊₁ = xₖ + αₖ pₖ
+    rₖ₊₁ = rₖ − αₖ A pₖ
+    si ‖rₖ₊₁‖₂ / ‖b‖₂ &lt; tol : terminar
+    resolver M zₖ₊₁ = rₖ₊₁
+    βₖ   = (rₖ₊₁ᵀ zₖ₊₁) / (rₖᵀ zₖ)
+    pₖ₊₁ = zₖ₊₁ + βₖ pₖ</pre>
+  <p>GC simple es el mismo algoritmo con M = I.</p></details>
+  <div id="cg"></div>
+</section>
+
+<section id="m8">
+  <h2>8. Análisis de errores y condicionamiento</h2>
+  <div class="formula">Ea,i = |x_ref,i − x_GCP,i| &nbsp;·&nbsp; Er,i = Ea,i / |x_ref,i| &nbsp;·&nbsp; Ep,i = 100 · Er,i %</div>
+  <div id="errors"></div>
+</section>
+
+<section id="m9">
+  <h2>9. Módulo de pruebas (QA)</h2>
+  <p>Las pruebas se ejecutan en su navegador sobre el mismo código que usa la página. Las de interfaz editan los controles reales y luego restauran sus datos.</p>
+  <div class="controls"><button id="runQA" class="primary">Ejecutar pruebas</button><span id="qaSummary"></span></div>
+  <div id="qa"></div>
+  <h3>Arquitectura de software</h3>
+<pre>index.html            Estructura de los 10 módulos
+css/styles.css        Diseño adaptable (móvil y escritorio, claro y oscuro)
+js/config.js          Datos del estudiante
+js/core/              Núcleo numérico puro, sin acceso al DOM
+  linalg.js             operaciones y sustituciones
+  direct.js             Cholesky, Gauss, inversa
+  eigen.js              autovalores y menores principales
+  precond.js            Jacobi, SSOR, IC(0)
+  pcg.js                GC / GCP
+  validate.js           validaciones de entrada
+  scenarios.js          modelo financiero y escenarios
+  analysis.js           errores, κ y flujo completo
+js/ui/                Componentes: gráficos SVG y vistas
+js/qa/tests.js        Casos de prueba (navegador y Node)
+tests/run.mjs         Ejecución automática con npm test
+tools/empaquetar.py   Genera una versión de un solo archivo</pre>
+  <p><b>Flujo:</b> entrada → validación → (si es válida) referencia directa → GC y GCP → errores y κ → vistas. Si la entrada no es válida, se notifica y se ocultan los resultados para no mostrar valores obsoletos.</p>
+  <h3>Validaciones matemáticas de entrada</h3>
+  <ul>
+    <li>Formato numérico finito en A, b y x₀.</li><li>Matriz cuadrada con 4 ≤ n ≤ 10.</li>
+    <li>Simetría con tolerancia relativa 1e-10.</li><li>Definida positiva: todos los pivotes de Cholesky positivos.</li>
+    <li>0 &lt; tol &lt; 1, Nmáx entero entre 1 y 10000, 0 &lt; ω &lt; 2.</li>
+  </ul>
+</section>
+
+<section id="m10">
+  <h2>10. Conclusiones y referencias</h2>
+  <div id="conclusions"></div>
+  <h3>Referencias</h3>
+  <ul>
+    <li>Suñagua S., P. (2020). Método de Gradientes Conjugados Precondicionado. <i>Revista Boliviana de Matemática – UMSA</i>, 04, 2–7. <a href="http://cmat.umsa.bo/revmat/rbm4/revbolmat4.pdf" target="_blank" rel="noopener">Volumen 4 (PDF)</a></li>
+    <li>Golub, G. H., &amp; Van Loan, C. F. (2013). <i>Matrix Computations</i> (4th ed.). Johns Hopkins University Press.</li>
+    <li>Saad, Y. (2003). <i>Iterative Methods for Sparse Linear Systems</i> (2nd ed.). SIAM.</li>
+    <li>Fuente de datos: sintéticos, de elaboración propia (ver módulo 2).</li>
+  </ul>
+</section>
+</main>
+<footer id="foot"></footer>
+
+<script src="js/config.js"></script>
+<script src="js/core/linalg.js"></script>
+<script src="js/core/direct.js"></script>
+<script src="js/core/eigen.js"></script>
+<script src="js/core/precond.js"></script>
+<script src="js/core/pcg.js"></script>
+<script src="js/core/validate.js"></script>
+<script src="js/core/scenarios.js"></script>
+<script src="js/core/analysis.js"></script>
+<script src="js/qa/tests.js"></script>
+<script src="js/ui/components.js"></script>
+<script src="js/ui/views.js"></script>
+<script src="js/ui/app.js"></script>
+</body>
+</html>
