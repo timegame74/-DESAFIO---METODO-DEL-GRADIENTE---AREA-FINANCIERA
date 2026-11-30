@@ -2,8 +2,7 @@
 
 UMSA · Carrera de Informática · Métodos Numéricos · Mención Desarrollo de Sistemas
 
-**Estudiante:** _(tu nombre)_
-**Página publicada:** _(enlace de GitHub Pages)_
+**Estudiante:** Rafael Andres Valencia Peralta
 
 ## Descripción
 Distribuye el presupuesto anual de seis categorías resolviendo `A x = b` (A simétrica definida positiva) en tres escenarios: **Ideal**, **Bajo estrés** y **Mal condicionado**.
