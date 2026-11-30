@@ -1,6 +1,6 @@
 # Simulador de ajuste presupuestario con Gradientes Conjugados Precondicionado
 
-UMSA · Carrera de Informática · Métodos Numéricos · Mención Desarrollo de Sistemas
+UMSA · Carrera de Informática · Métodos Numéricos · Ingenieria de Sistemas
 
 **Estudiante:** Rafael Andres Valencia Peralta
 
